@@ -39,6 +39,7 @@ def init(force: bool = typer.Option(False, "--force", help="Overwrite existing s
 @app.command()
 def add(
     name: str = typer.Argument(..., help="Name of the habit to add"),
+    # Reserved for future use; accepted but not yet stored
     description: str = typer.Option(None, "--description", help="Habit description"),
 ):
     """Add a new habit."""
@@ -73,7 +74,7 @@ def add(
 
 @app.command()
 def list(
-    all: bool = typer.Option(False, "--all", help="Include archived habits"),
+    show_all: bool = typer.Option(False, "--all", help="Include archived habits"),
 ):
     """List known habits."""
     try:
@@ -103,7 +104,7 @@ def list(
         for name, habit in active:
             typer.echo(f"  - {name} (since {habit.created_at.isoformat()})")
 
-    if all and archived:
+    if show_all and archived:
         typer.echo("\nArchived habits:")
         for name, habit in archived:
             archived_date = (
@@ -225,7 +226,7 @@ def log(
         None, "--days", help="Number of days to show (default from settings)"
     ),
     habit: str = typer.Option(None, "--habit", help="Filter to a specific habit"),
-    all: bool = typer.Option(False, "--all", help="Include archived habits"),
+    show_all: bool = typer.Option(False, "--all", help="Include archived habits"),
 ):
     """Show recent history in a compact view."""
     try:
@@ -238,7 +239,7 @@ def log(
     if days is None:
         days = state.settings.get("default_log_days", 14)
 
-    output = render_log(state, days, habit_filter=habit, include_archived=all)
+    output = render_log(state, days, habit_filter=habit, include_archived=show_all)
     typer.echo(output)
 
 
